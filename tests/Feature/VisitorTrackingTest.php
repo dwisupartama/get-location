@@ -153,6 +153,7 @@ class VisitorTrackingTest extends TestCase
 
         $response->assertNoContent();
         $this->assertDatabaseMissing('visitor_logs', ['ip_address' => '1.2.3.4']);
+        $this->assertDatabaseHas('visitor_logs', ['ip_address' => '127.0.0.1']);
     }
 
     public function test_post_track_detects_browser_from_user_agent(): void

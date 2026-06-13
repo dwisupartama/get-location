@@ -75,10 +75,10 @@ class VisitorController extends Controller
             $os = 'Linux';
         }
 
-        if (str_contains($ua, 'Mobile') || str_contains($ua, 'iPhone') || (str_contains($ua, 'Android') && ! str_contains($ua, 'Tablet'))) {
-            $deviceType = 'mobile';
-        } elseif (str_contains($ua, 'iPad') || str_contains($ua, 'Tablet')) {
+        if (str_contains($ua, 'iPad') || (str_contains($ua, 'Android') && ! str_contains($ua, 'Mobile'))) {
             $deviceType = 'tablet';
+        } elseif (str_contains($ua, 'Mobile') || str_contains($ua, 'iPhone') || str_contains($ua, 'Android')) {
+            $deviceType = 'mobile';
         }
 
         return [

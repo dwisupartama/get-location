@@ -7,4 +7,4 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-Route::post('/track', [VisitorController::class, 'store'])->name('track');
+Route::post('/track', [VisitorController::class, 'store'])->name('track')->middleware('throttle:120,1');
