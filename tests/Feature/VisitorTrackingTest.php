@@ -72,4 +72,102 @@ class VisitorTrackingTest extends TestCase
             'longitude' => null,
         ]);
     }
+
+    public function test_post_track_returns_204(): void
+    {
+        $response = $this->postJson('/track', [
+            'geolocation_status' => 'unavailable',
+        ]);
+
+        $response->assertNoContent();
+    }
+
+    public function test_post_track_stores_full_data_when_geolocation_granted(): void
+    {
+        $response = $this->postJson('/track', [
+            'latitude' => -6.2088,
+            'longitude' => 106.8456,
+            'accuracy' => 25.5,
+            'geolocation_status' => 'granted',
+            'language' => 'id-ID',
+            'timezone' => 'Asia/Jakarta',
+            'screen_width' => 1920,
+            'screen_height' => 1080,
+            'referrer' => 'https://google.com',
+        ]);
+
+        $response->assertNoContent();
+        $this->assertDatabaseHas('visitor_logs', [
+            'geolocation_status' => 'granted',
+            'latitude' => -6.2088,
+            'longitude' => 106.8456,
+            'language' => 'id-ID',
+            'timezone' => 'Asia/Jakarta',
+        ]);
+    }
+
+    public function test_post_track_stores_partial_data_when_geolocation_denied(): void
+    {
+        $response = $this->postJson('/track', [
+            'geolocation_status' => 'denied',
+            'language' => 'en-US',
+            'timezone' => 'America/New_York',
+        ]);
+
+        $response->assertNoContent();
+        $this->assertDatabaseHas('visitor_logs', [
+            'geolocation_status' => 'denied',
+            'language' => 'en-US',
+        ]);
+        $this->assertDatabaseMissing('visitor_logs', [
+            'latitude' => -6.2088,
+        ]);
+    }
+
+    public function test_post_track_rejects_invalid_geolocation_status(): void
+    {
+        $response = $this->postJson('/track', [
+            'geolocation_status' => 'hacked',
+        ]);
+
+        $response->assertUnprocessable();
+    }
+
+    public function test_post_track_rejects_latitude_out_of_range(): void
+    {
+        $response = $this->postJson('/track', [
+            'latitude' => 999,
+            'longitude' => 106.8456,
+            'geolocation_status' => 'granted',
+        ]);
+
+        $response->assertUnprocessable();
+    }
+
+    public function test_post_track_ip_is_taken_from_server_not_client(): void
+    {
+        $response = $this->postJson('/track', [
+            'geolocation_status' => 'unavailable',
+            'ip_address' => '1.2.3.4', // should be ignored
+        ]);
+
+        $response->assertNoContent();
+        $this->assertDatabaseMissing('visitor_logs', ['ip_address' => '1.2.3.4']);
+    }
+
+    public function test_post_track_detects_browser_from_user_agent(): void
+    {
+        $response = $this->withHeaders([
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        ])->postJson('/track', [
+            'geolocation_status' => 'unavailable',
+        ]);
+
+        $response->assertNoContent();
+        $this->assertDatabaseHas('visitor_logs', [
+            'browser' => 'Chrome',
+            'os' => 'Windows',
+            'device_type' => 'desktop',
+        ]);
+    }
 }
