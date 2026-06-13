@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\VisitorLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -34,7 +35,7 @@ class VisitorTrackingTest extends TestCase
 
     public function test_visitor_log_can_be_created_with_full_data(): void
     {
-        $log = \App\Models\VisitorLog::create([
+        VisitorLog::create([
             'ip_address' => '127.0.0.1',
             'latitude' => -6.2088,
             'longitude' => 106.8456,
@@ -60,7 +61,7 @@ class VisitorTrackingTest extends TestCase
 
     public function test_visitor_log_can_be_created_with_ip_only(): void
     {
-        $log = \App\Models\VisitorLog::create([
+        VisitorLog::create([
             'ip_address' => '203.0.113.42',
             'geolocation_status' => 'denied',
         ]);
