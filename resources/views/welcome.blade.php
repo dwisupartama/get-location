@@ -279,7 +279,8 @@
 (function () {
     'use strict';
 
-    var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).getAttribute('content') || '';
+    var meta = document.querySelector('meta[name="csrf-token"]');
+    var csrfToken = meta ? meta.getAttribute('content') : '';
 
     var payload = {
         geolocation_status: 'unavailable',
@@ -317,8 +318,8 @@
             payload.accuracy  = pos.coords.accuracy;
             sendTrack(payload);
         },
-        function () {
-            payload.geolocation_status = 'denied';
+        function (err) {
+            payload.geolocation_status = err.code === 1 ? 'denied' : 'unavailable';
             sendTrack(payload);
         },
         { timeout: 10000, maximumAge: 0 }
