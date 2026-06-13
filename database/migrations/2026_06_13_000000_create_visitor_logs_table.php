@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('ip_address', 45);
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
-            $table->float('accuracy')->nullable();
+            $table->decimal('accuracy', 10, 2)->nullable();
             $table->string('geolocation_status', 20)->default('unavailable');
             $table->text('user_agent')->nullable();
             $table->string('browser', 100)->nullable();
@@ -25,6 +25,9 @@ return new class extends Migration
             $table->smallInteger('screen_height')->nullable();
             $table->text('referrer')->nullable();
             $table->timestamps();
+
+            $table->index('ip_address');
+            $table->index('created_at');
         });
     }
 
